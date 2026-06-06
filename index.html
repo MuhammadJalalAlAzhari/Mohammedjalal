@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الموقع الشخصي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --bg2: #111111;
+      --gold: #c9a84c;
+      --gold-light: #e8c97a;
+      --gold-dim: rgba(201,168,76,0.15);
+      --white: #f5f0e8;
+      --gray: #888;
+      --border: rgba(201,168,76,0.2);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Cairo', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ─── NOISE TEXTURE OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 9999; opacity: .4;
+    }
+
+    /* ─── SCROLLBAR ─── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.4rem 4rem;
+      background: rgba(10,10,10,0.7);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      transition: padding .3s;
+    }
+    nav .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem; color: var(--gold);
+      letter-spacing: .05em;
+    }
+    nav ul { list-style: none; display: flex; gap: 2.5rem; }
+    nav ul li a {
+      color: var(--gray); text-decoration: none;
+      font-size: .85rem; letter-spacing: .12em;
+      text-transform: uppercase; font-weight: 600;
+      transition: color .3s;
+      position: relative;
+    }
+    nav ul li a::after {
+      content: ''; position: absolute; bottom: -4px; right: 0;
+      width: 0; height: 1px; background: var(--gold);
+      transition: width .3s;
+    }
+    nav ul li a:hover { color: var(--gold-light); }
+    nav ul li a:hover::after { width: 100%; }
+
+    /* ─── HERO ─── */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden; padding: 0 4rem;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 70% at 50% 60%, rgba(201,168,76,0.07) 0%, transparent 70%);
+    }
+    .hero-lines {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+      background-size: 80px 80px;
+    }
+    .hero-content {
+      text-align: center; position: relative; z-index: 2;
+      animation: fadeUp .9s ease both;
+    }
+    .hero-badge {
+      display: inline-block;
+      border: 1px solid var(--border);
+      color: var(--gold);
+      font-size: .75rem; letter-spacing: .2em;
+      text-transform: uppercase;
+      padding: .45rem 1.4rem; border-radius: 2rem;
+      margin-bottom: 2rem;
+      background: var(--gold-dim);
+      animation: fadeUp .9s .1s ease both;
+    }
+    .hero-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 9vw, 7rem);
+      font-weight: 900; line-height: 1.05;
+      color: var(--white);
+      animation: fadeUp .9s .2s ease both;
+    }
+    .hero-name span { color: var(--gold); }
+    .hero-title {
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      color: var(--gray); margin-top: 1.2rem;
+      letter-spacing: .08em;
+      animation: fadeUp .9s .3s ease both;
+    }
+    .hero-cta {
+      margin-top: 2.8rem; display: flex; gap: 1rem; justify-content: center;
+      animation: fadeUp .9s .45s ease both;
+    }
+    .btn {
+      padding: .85rem 2.2rem; border-radius: .2rem;
+      font-size: .88rem; font-weight: 700;
+      letter-spacing: .1em; text-transform: uppercase;
+      text-decoration: none; transition: all .3s; cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+    }
+    .btn-primary {
+      background: var(--gold); color: #0a0a0a; border: none;
+    }
+    .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(201,168,76,0.35); }
+    .btn-outline {
+      background: transparent; color: var(--white);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+
+    .scroll-hint {
+      position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: .5rem;
+      color: var(--gray); font-size: .75rem; letter-spacing: .15em;
+      animation: fadeUp .9s .7s ease both;
+    }
+    .scroll-line {
+      width: 1px; height: 48px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s infinite;
+    }
+
+    /* ─── SECTION BASE ─── */
+    section { padding: 8rem 4rem; }
+    .section-label {
+      color: var(--gold); font-size: .75rem;
+      letter-spacing: .25em; text-transform: uppercase;
+      margin-bottom: .8rem; font-weight: 700;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      line-height: 1.1; color: var(--white);
+      margin-bottom: 1.2rem;
+    }
+    .section-line {
+      width: 60px; height: 2px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+      margin-bottom: 3rem;
+    }
+
+    /* ─── ABOUT ─── */
+    #about { background: var(--bg2); }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1.5fr;
+      gap: 5rem; align-items: center; max-width: 1100px; margin: 0 auto;
+    }
+    .about-photo {
+      position: relative;
+    }
+    .photo-frame {
+      width: 100%; aspect-ratio: 3/4;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: .4rem;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 5rem; color: var(--gold-dim);
+      position: relative; overflow: hidden;
+    }
+    .photo-frame::before {
+      content: '';
+      position: absolute; bottom: -2rem; right: -2rem;
+      width: 100%; height: 100%;
+      border: 1px solid var(--border); border-radius: .4rem;
+      z-index: -1;
+    }
+    .photo-frame .initials {
+      font-family: 'Playfair Display', serif;
+      font-size: 6rem; font-weight: 900;
+      color: var(--border);
+    }
+    .about-text p {
+      color: #aaa; line-height: 2; font-size: 1.05rem;
+      margin-bottom: 1.4rem;
+    }
+    .stats {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem; margin-top: 2.5rem;
+    }
+    .stat {
+      border: 1px solid var(--border); padding: 1.4rem;
+      border-radius: .3rem; text-align: center;
+      background: var(--gold-dim);
+    }
+    .stat-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem; font-weight: 900; color: var(--gold);
+    }
+    .stat-label { font-size: .78rem; color: var(--gray); margin-top: .3rem; }
+
+    /* ─── SKILLS ─── */
+    #skills { background: var(--bg); }
+    .skills-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem; max-width: 1100px; margin: 0 auto;
+    }
+    .skill-card {
+      border: 1px solid var(--border); padding: 2rem;
+      border-radius: .4rem; background: var(--bg2);
+      transition: border-color .3s, transform .3s;
+      position: relative; overflow: hidden;
+    }
+    .skill-card::before {
+      content: ''; position: absolute; top: 0; right: 0;
+      width: 3px; height: 0;
+      background: var(--gold);
+      transition: height .4s;
+    }
+    .skill-card:hover { border-color: var(--gold); transform: translateY(-4px); }
+    .skill-card:hover::before { height: 100%; }
+    .skill-icon { font-size: 2rem; margin-bottom: 1rem; }
+    .skill-name { font-size: 1.1rem; font-weight: 700; margin-bottom: .5rem; color: var(--white); }
+    .skill-desc { font-size: .88rem; color: var(--gray); line-height: 1.7; }
+    .skill-bar {
+      margin-top: 1.2rem; height: 3px;
+      background: rgba(255,255,255,0.07); border-radius: 2px; overflow: hidden;
+    }
+    .skill-fill {
+      height: 100%; border-radius: 2px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      width: 0; transition: width 1.2s ease;
+    }
+
+    /* ─── PROJECTS ─── */
+    #projects { background: var(--bg2); }
+    .projects-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 2rem; max-width: 1100px; margin: 0 auto;
+    }
+    .project-card {
+      border: 1px solid var(--border); border-radius: .4rem;
+      overflow: hidden; background: var(--bg);
+      transition: transform .3s, box-shadow .3s;
+    }
+    .project-card:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+    .project-thumb {
+      height: 200px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem; position: relative; overflow: hidden;
+    }
+    .project-thumb::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(to top, var(--bg), transparent);
+    }
+    .project-body { padding: 1.8rem; }
+    .project-tag {
+      font-size: .7rem; letter-spacing: .15em; text-transform: uppercase;
+      color: var(--gold); font-weight: 700; margin-bottom: .6rem;
+    }
+    .project-name { font-size: 1.2rem; font-weight: 700; margin-bottom: .6rem; }
+    .project-desc { font-size: .88rem; color: var(--gray); line-height: 1.7; margin-bottom: 1.2rem; }
+    .project-link {
+      color: var(--gold); text-decoration: none; font-size: .82rem;
+      letter-spacing: .1em; text-transform: uppercase; font-weight: 700;
+      transition: color .2s;
+    }
+    .project-link:hover { color: var(--gold-light); }
+
+    /* ─── CONTACT ─── */
+    #contact { background: var(--bg); }
+    .contact-wrapper {
+      max-width: 700px; margin: 0 auto;
+      border: 1px solid var(--border); border-radius: .5rem;
+      padding: 4rem; background: var(--bg2);
+      position: relative; overflow: hidden;
+    }
+    .contact-wrapper::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .contact-form { display: flex; flex-direction: column; gap: 1.2rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+    .form-group { display: flex; flex-direction: column; gap: .5rem; }
+    .form-group label { font-size: .8rem; letter-spacing: .1em; color: var(--gray); text-transform: uppercase; }
+    .form-group input,
+    .form-group textarea {
+      background: var(--bg); border: 1px solid var(--border);
+      color: var(--white); padding: .9rem 1rem; border-radius: .25rem;
+      font-family: 'Cairo', sans-serif; font-size: .95rem;
+      transition: border-color .3s;
+      outline: none;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus { border-color: var(--gold); }
+    .form-group textarea { min-height: 130px; resize: vertical; }
+    .form-submit { margin-top: .5rem; }
+    .social-links {
+      display: flex; gap: 1rem; margin-top: 3rem; justify-content: center;
+    }
+    .social-link {
+      width: 48px; height: 48px; border-radius: 50%;
+      border: 1px solid var(--border); display: flex; align-items: center;
+      justify-content: center; color: var(--gray); text-decoration: none;
+      font-size: 1.1rem; transition: all .3s;
+    }
+    .social-link:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-3px); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      text-align: center; padding: 2.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--gray); font-size: .82rem;
+      letter-spacing: .08em;
+    }
+    footer span { color: var(--gold); }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: .3; } 50% { opacity: 1; }
+    }
+
+    .reveal {
+      opacity: 0; transform: translateY(40px);
+      transition: opacity .8s ease, transform .8s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      nav ul { gap: 1.2rem; }
+      section { padding: 5rem 1.5rem; }
+      #hero { padding: 0 1.5rem; }
+      .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .form-row { grid-template-columns: 1fr; }
+      .contact-wrapper { padding: 2.5rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">م.ج</div>
+  <ul>
+    <li><a href="#about">عني</a></li>
+    <li><a href="#skills">مهاراتي</a></li>
+    <li><a href="#projects">أعمالي</a></li>
+    <li><a href="#proofing">تدقيق</a></li>
+    <li><a href="#articles">دراساتي</a></li>
+    <li><a href="#contact">تواصل</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-lines"></div>
+  <div class="hero-content">
+    <div class="hero-badge">كاتب · باحث · محرر محتوى</div>
+    <h1 class="hero-name">محمد جلال <span>الأزهري</span></h1>
+    <p class="hero-title">باحث أكاديمي · محرر ومدير محتوى · متخصص في العلوم الإسلامية واللغة العربية</p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn btn-primary">أعمالي</a>
+      <a href="#contact" class="btn btn-outline">تواصل معي</a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>تمرير</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-photo reveal">
+      <div class="photo-frame" style="padding:0;background:#000;">
+        <img src="images/img_01.jpg" alt="محمد جلال الأزهري" style="width:100%;height:100%;object-fit:cover;border-radius:.4rem;transform:scaleX(-1);" />
+      </div>
+    </div>
+    <div class="about-text reveal">
+      <p class="section-label">من أنا</p>
+      <h2 class="section-title">شغوف بصناعة<br /><span style="color:var(--gold)">تجارب رقمية</span> مميزة</h2>
+      <div class="section-line"></div>
+      <p>كاتب ومحرر محتوى عربي ذو خبرة تربو على عشرة أعوام في تحقيق التراث والبحث العلمي، مع التحرير اللغوي والنشر الأكاديمي.</p>
+      <p>مؤلِّفُ ثلاثةَ عَشَرَ مؤلَّفًا في الشِّعر والسرد والتحقيق العلمي، وخبير في قيادة فِرق المحتوى والتحرير، وتقديم مواد على وَفق معايير SEO.</p>
+      <p>سجل حافل في إدارة مشروعات النشر بنوعيه الرقمي والورقي، وتطوير استراتيجيات المحتوى ذات المدى الطويل.</p>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-number">+١٣</div>
+          <div class="stat-label">مؤلَّفًا منشورًا</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number">+١٠</div>
+          <div class="stat-label">سنوات خبرة</div>
+        </div>
+        <div class="stat">
+          <div class="stat-number">٣</div>
+          <div class="stat-label">مجالات تخصص</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div style="max-width:1100px;margin:0 auto">
+    <div class="reveal">
+      <p class="section-label">تخصصاتي</p>
+      <h2 class="section-title">مهاراتي <span style="color:var(--gold)">وخبراتي</span></h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="skills-grid">
+
+      <!-- Category 1 -->
+      <div class="skill-card reveal">
+        <div class="skill-icon">✍️</div>
+        <div class="skill-name">إدارة المحتوى والنشر الرقمي</div>
+        <div class="skill-desc" style="margin-bottom:.8rem;">Content Management & SEO</div>
+        <div style="display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.5rem;">
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">إدارة فِرق المحتوى</span>
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">إدارة التحرير</span>
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">التخطيط الاستراتيجي</span>
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">تحسين محركات البحث SEO</span>
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">الكتابة الرقمية</span>
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">التحرير اللغوي الرقمي</span>
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">النشر الرقمي والورقي</span>
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">إدارة العمليات عن بُعد</span>
+        </div>
+        <div class="skill-bar" style="margin-top:1.2rem;"><div class="skill-fill" data-width="95%"></div></div>
+      </div>
+
+      <!-- Category 2 -->
+      <div class="skill-card reveal">
+        <div class="skill-icon">📚</div>
+        <div class="skill-name">البحث الأكاديمي والعلوم الإسلامية</div>
+        <div class="skill-desc" style="margin-bottom:.8rem;">Academic & Islamic Research</div>
+        <div style="display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.5rem;">
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">البحث الأكاديمي</span>
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">تحقيق التراث العلمي</span>
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">علوم الحديث</span>
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">الفقه وأصوله</span>
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">الفقه الحنفي والشافعي</span>
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">بناء المسارد العلمية</span>
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">تحرير التراجم والسير</span>
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">النشر الأكاديمي</span>
+        </div>
+        <div class="skill-bar" style="margin-top:1.2rem;"><div class="skill-fill" data-width="92%"></div></div>
+      </div>
+
+      <!-- Category 3 -->
+      <div class="skill-card reveal">
+        <div class="skill-icon">🖊️</div>
+        <div class="skill-name">اللغة العربية والآداب والترجمة</div>
+        <div class="skill-desc" style="margin-bottom:.8rem;">Arabic Language & Literature</div>
+        <div style="display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.5rem;">
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">التدقيق اللغوي</span>
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">التحرير اللغوي</span>
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">البلاغة والنقد</span>
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">الأدب والسرد</span>
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">تدقيق الأعمال المترجمة</span>
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">تعليم اللغة العربية</span>
+        </div>
+        <div class="skill-bar" style="margin-top:1.2rem;"><div class="skill-fill" data-width="97%"></div></div>
+      </div>
+
+      <!-- Category 4 -->
+      <div class="skill-card reveal">
+        <div class="skill-icon">🗂️</div>
+        <div class="skill-name">المهارات الإدارية والتنفيذية</div>
+        <div class="skill-desc" style="margin-bottom:.8rem;">Administrative Skills</div>
+        <div style="display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.5rem;">
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">إدارة المشروعات</span>
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">السكرتارية التنفيذية</span>
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">إدارة العمليات المكتبية</span>
+          <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold-light);font-size:.75rem;padding:.25rem .7rem;border-radius:2rem;">مراقبة الجودة وضمانها</span>
+        </div>
+        <div class="skill-bar" style="margin-top:1.2rem;"><div class="skill-fill" data-width="88%"></div></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div style="max-width:1100px;margin:0 auto">
+    <div class="reveal">
+      <p class="section-label">معرض الأعمال</p>
+      <h2 class="section-title">أعمالي <span style="color:var(--gold)">ومؤلفاتي</span></h2>
+      <div class="section-line"></div>
+    </div>
+
+    <!-- Adobe / Media work -->
+    <div class="reveal" style="margin-bottom:3rem;">
+      <div style="border:1px solid var(--border);border-radius:.4rem;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;background:var(--bg);">
+        <div style="height:320px;overflow:hidden;">
+          <img src="images/img_02.jpg" style="width:100%;height:100%;object-fit:cover;object-position:center top;" />
+        </div>
+        <div style="padding:2.5rem;display:flex;flex-direction:column;justify-content:center;">
+          <div class="project-tag">إنتاج رقمي ومحتوى مرئي</div>
+          <div class="project-name" style="font-size:1.4rem;margin:.5rem 0;">إنتاج وتحرير المحتوى الرقمي</div>
+          <div class="project-desc">خبرة في إنتاج البرامج التلفزيونية والمحتوى الرقمي باستخدام برامج Adobe Premiere وأدوات الإنتاج الاحترافية، مع إدارة فرق المحتوى وقيادة المشاريع الإعلامية الكبرى.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Books grid -->
+    <div class="reveal" style="margin-bottom:1.5rem;">
+      <p class="section-label">المؤلفات والكتب</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.5rem;">
+
+      <div class="project-card reveal" style="cursor:default;">
+        <div class="project-thumb" style="height:280px;padding:0;">
+          <img src="images/img_03.jpg" style="width:100%;height:100%;object-fit:cover;border-radius:0;" />
+        </div>
+        <div class="project-body">
+          <div class="project-tag">تراث إسلامي · تحقيق</div>
+          <div class="project-name" style="font-size:1rem;">مشاهير علوم الجامع الأزهر</div>
+        </div>
+      </div>
+
+      <div class="project-card reveal" style="cursor:default;">
+        <div class="project-thumb" style="height:280px;padding:0;">
+          <img src="images/img_04.jpg" style="width:100%;height:100%;object-fit:cover;border-radius:0;" />
+        </div>
+        <div class="project-body">
+          <div class="project-tag">سلسلة عظماء · سيرة</div>
+          <div class="project-name" style="font-size:1rem;">ماكسيم جوركي — بين السجن والانتحار</div>
+        </div>
+      </div>
+
+      <div class="project-card reveal" style="cursor:default;">
+        <div class="project-thumb" style="height:280px;padding:0;">
+          <img src="images/img_05.jpg" style="width:100%;height:100%;object-fit:cover;border-radius:0;" />
+        </div>
+        <div class="project-body">
+          <div class="project-tag">سلسلة علماء · سيرة</div>
+          <div class="project-name" style="font-size:1rem;">نيكولا تيسلا — الرجل الذي خدعه توماس إديسون</div>
+        </div>
+      </div>
+
+      <div class="project-card reveal" style="cursor:default;">
+        <div class="project-thumb" style="height:280px;padding:0;">
+          <img src="images/img_06.jpg" style="width:100%;height:100%;object-fit:cover;border-radius:0;" />
+        </div>
+        <div class="project-body">
+          <div class="project-tag">شعر</div>
+          <div class="project-name" style="font-size:1rem;">في عتمة الضوء — ديوان شعري</div>
+        </div>
+      </div>
+
+      <div class="project-card reveal" style="cursor:default;">
+        <div class="project-thumb" style="height:280px;padding:0;">
+          <img src="images/img_07.jpg" style="width:100%;height:100%;object-fit:cover;border-radius:0;" />
+        </div>
+        <div class="project-body">
+          <div class="project-tag">قصة قصيرة</div>
+          <div class="project-name" style="font-size:1rem;">سبتمبر الخجول — مجموعة قصصية</div>
+        </div>
+      </div>
+
+      <div class="project-card reveal" style="cursor:default;">
+        <div class="project-thumb" style="height:280px;padding:0;">
+          <img src="images/img_08.jpg" style="width:100%;height:100%;object-fit:cover;border-radius:0;" />
+        </div>
+        <div class="project-body">
+          <div class="project-tag">لغة وأدب</div>
+          <div class="project-name" style="font-size:1rem;">فقه اللغة والأدب</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+
+<!-- PROOFING -->
+<section id="proofing" style="background:var(--bg2);">
+  <div style="max-width:1100px;margin:0 auto">
+    <div class="reveal">
+      <p class="section-label">التدقيق اللغوي</p>
+      <h2 class="section-title">كتب <span style="color:var(--gold)">دقَّقتُها لغويًّا</span></h2>
+      <div class="section-line"></div>
+      <p style="color:var(--gray);max-width:600px;line-height:2;margin-bottom:3.5rem;">نماذج من الأعمال الأدبية والفكرية التي أسهمتُ في تدقيقها لغويًّا وتحريرها، صادرة عن دور نشر عربية بارزة.</p>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:2.5rem;justify-content:center;align-items:flex-start;">
+      
+      <div class="reveal" style="display:flex;flex-direction:column;align-items:center;gap:1rem;cursor:default;group">
+        <!-- Book cover -->
+        <div style="position:relative;width:140px;height:200px;border-radius:.4rem;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.5);border:1px solid var(--border);flex-shrink:0;transition:transform .3s,box-shadow .3s;" onmouseover="this.style.transform='translateY(-6px) rotate(-1deg)';this.style.boxShadow='0 20px 50px rgba(201,168,76,.2)'" onmouseout="this.style.transform='';this.style.boxShadow='0 8px 30px rgba(0,0,0,.5)'">
+          <img src="images/img_09.jpg" style="width:100%;height:100%;object-fit:cover;" />
+          <!-- Gold badge -->
+          <div style="position:absolute;top:.4rem;right:.4rem;background:rgba(201,168,76,.92);color:#0a0a0a;font-size:.6rem;font-weight:800;letter-spacing:.05em;padding:.2rem .5rem;border-radius:2rem;">رواية مترجمة</div>
+        </div>
+        <!-- Info -->
+        <div style="text-align:center;max-width:160px;">
+          <div style="font-size:.9rem;font-weight:700;color:var(--white);line-height:1.4;margin-bottom:.3rem;">بيتنا في إزمير</div>
+          <div style="font-size:.72rem;color:var(--gray);margin-bottom:.25rem;">تاتيانا سالم ليفي</div>
+          <div style="font-size:.68rem;color:var(--gold);letter-spacing:.05em;">دار العربي للنشر والتوزيع</div>
+        </div>
+      </div>
+      <div class="reveal" style="display:flex;flex-direction:column;align-items:center;gap:1rem;cursor:default;group">
+        <!-- Book cover -->
+        <div style="position:relative;width:140px;height:200px;border-radius:.4rem;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.5);border:1px solid var(--border);flex-shrink:0;transition:transform .3s,box-shadow .3s;" onmouseover="this.style.transform='translateY(-6px) rotate(-1deg)';this.style.boxShadow='0 20px 50px rgba(201,168,76,.2)'" onmouseout="this.style.transform='';this.style.boxShadow='0 8px 30px rgba(0,0,0,.5)'">
+          <img src="images/img_10.jpg" style="width:100%;height:100%;object-fit:cover;" />
+          <!-- Gold badge -->
+          <div style="position:absolute;top:.4rem;right:.4rem;background:rgba(201,168,76,.92);color:#0a0a0a;font-size:.6rem;font-weight:800;letter-spacing:.05em;padding:.2rem .5rem;border-radius:2rem;">رواية مترجمة</div>
+        </div>
+        <!-- Info -->
+        <div style="text-align:center;max-width:160px;">
+          <div style="font-size:.9rem;font-weight:700;color:var(--white);line-height:1.4;margin-bottom:.3rem;">رسالة من البحر</div>
+          <div style="font-size:.72rem;color:var(--gray);margin-bottom:.25rem;">تشارلز ديكينز · ويلكي كولينز</div>
+          <div style="font-size:.68rem;color:var(--gold);letter-spacing:.05em;">ترجمة حمادة رجب</div>
+        </div>
+      </div>
+      <div class="reveal" style="display:flex;flex-direction:column;align-items:center;gap:1rem;cursor:default;group">
+        <!-- Book cover -->
+        <div style="position:relative;width:140px;height:200px;border-radius:.4rem;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.5);border:1px solid var(--border);flex-shrink:0;transition:transform .3s,box-shadow .3s;" onmouseover="this.style.transform='translateY(-6px) rotate(-1deg)';this.style.boxShadow='0 20px 50px rgba(201,168,76,.2)'" onmouseout="this.style.transform='';this.style.boxShadow='0 8px 30px rgba(0,0,0,.5)'">
+          <img src="images/img_11.jpg" style="width:100%;height:100%;object-fit:cover;" />
+          <!-- Gold badge -->
+          <div style="position:absolute;top:.4rem;right:.4rem;background:rgba(201,168,76,.92);color:#0a0a0a;font-size:.6rem;font-weight:800;letter-spacing:.05em;padding:.2rem .5rem;border-radius:2rem;">كتاب تاريخي</div>
+        </div>
+        <!-- Info -->
+        <div style="text-align:center;max-width:160px;">
+          <div style="font-size:.9rem;font-weight:700;color:var(--white);line-height:1.4;margin-bottom:.3rem;">النازيون العرب</div>
+          <div style="font-size:.72rem;color:var(--gray);margin-bottom:.25rem;">رامي رأفت</div>
+          <div style="font-size:.68rem;color:var(--gold);letter-spacing:.05em;">الرواق للنشر والتوزيع</div>
+        </div>
+      </div>
+      <div class="reveal" style="display:flex;flex-direction:column;align-items:center;gap:1rem;cursor:default;group">
+        <!-- Book cover -->
+        <div style="position:relative;width:140px;height:200px;border-radius:.4rem;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.5);border:1px solid var(--border);flex-shrink:0;transition:transform .3s,box-shadow .3s;" onmouseover="this.style.transform='translateY(-6px) rotate(-1deg)';this.style.boxShadow='0 20px 50px rgba(201,168,76,.2)'" onmouseout="this.style.transform='';this.style.boxShadow='0 8px 30px rgba(0,0,0,.5)'">
+          <img src="images/img_12.jpg" style="width:100%;height:100%;object-fit:cover;" />
+          <!-- Gold badge -->
+          <div style="position:absolute;top:.4rem;right:.4rem;background:rgba(201,168,76,.92);color:#0a0a0a;font-size:.6rem;font-weight:800;letter-spacing:.05em;padding:.2rem .5rem;border-radius:2rem;">قصص مترجمة</div>
+        </div>
+        <!-- Info -->
+        <div style="text-align:center;max-width:160px;">
+          <div style="font-size:.9rem;font-weight:700;color:var(--white);line-height:1.4;margin-bottom:.3rem;">مستقبل النسوية</div>
+          <div style="font-size:.72rem;color:var(--gray);margin-bottom:.25rem;">مجموعة محررين</div>
+          <div style="font-size:.68rem;color:var(--gold);letter-spacing:.05em;">دار العربي للنشر والتوزيع</div>
+        </div>
+      </div>
+      <div class="reveal" style="display:flex;flex-direction:column;align-items:center;gap:1rem;cursor:default;group">
+        <!-- Book cover -->
+        <div style="position:relative;width:140px;height:200px;border-radius:.4rem;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.5);border:1px solid var(--border);flex-shrink:0;transition:transform .3s,box-shadow .3s;" onmouseover="this.style.transform='translateY(-6px) rotate(-1deg)';this.style.boxShadow='0 20px 50px rgba(201,168,76,.2)'" onmouseout="this.style.transform='';this.style.boxShadow='0 8px 30px rgba(0,0,0,.5)'">
+          <img src="images/img_13.jpg" style="width:100%;height:100%;object-fit:cover;" />
+          <!-- Gold badge -->
+          <div style="position:absolute;top:.4rem;right:.4rem;background:rgba(201,168,76,.92);color:#0a0a0a;font-size:.6rem;font-weight:800;letter-spacing:.05em;padding:.2rem .5rem;border-radius:2rem;">رواية مترجمة</div>
+        </div>
+        <!-- Info -->
+        <div style="text-align:center;max-width:160px;">
+          <div style="font-size:.9rem;font-weight:700;color:var(--white);line-height:1.4;margin-bottom:.3rem;">أوقات عسيبة</div>
+          <div style="font-size:.72rem;color:var(--gray);margin-bottom:.25rem;">تشارلز ديكنز</div>
+          <div style="font-size:.68rem;color:var(--gold);letter-spacing:.05em;">المثقف للنشر والتوزيع</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stamp / badge -->
+    <div class="reveal" style="margin-top:3.5rem;text-align:center;">
+      <div style="display:inline-flex;align-items:center;gap:.8rem;border:1px solid var(--border);background:var(--gold-dim);padding:1rem 2rem;border-radius:3rem;">
+        <span style="font-size:1.4rem;">✒️</span>
+        <span style="color:var(--gold-light);font-size:.9rem;font-weight:600;">خبرة موثَّقة في تدقيق الأعمال المترجمة والأدبية والفكرية</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARTICLES -->
+<section id="articles" style="background:var(--bg);">
+  <div style="max-width:1100px;margin:0 auto">
+    <div class="reveal">
+      <p class="section-label">الإنتاج الفكري</p>
+      <h2 class="section-title">دراساتي <span style="color:var(--gold)">ومقالاتي العلمية</span></h2>
+      <div class="section-line"></div>
+      <p style="color:var(--gray);max-width:600px;line-height:2;margin-bottom:3rem;">مقالات محكَّمة ودراسات نقدية منشورة في مجلات ثقافية وعلمية متخصصة، تتناول قضايا اللغة والأدب والتراث الإسلامي والنقد الأدبي.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:2rem;">
+
+      <!-- Article 1 -->
+      <div class="reveal" style="border:1px solid var(--border);border-radius:.4rem;overflow:hidden;background:var(--bg2);transition:transform .3s,box-shadow .3s;" onmouseover="this.style.transform='translateY(-6px)';this.style.boxShadow='0 20px 60px rgba(0,0,0,.6)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+        <div style="height:260px;overflow:hidden;position:relative;">
+          <img src="images/img_14.jpg" style="width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .4s;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform=''" />
+          <div style="position:absolute;inset:0;background:linear-gradient(to top,var(--bg2),transparent 50%);"></div>
+          <div style="position:absolute;top:1rem;right:1rem;background:var(--gold);color:#0a0a0a;font-size:.7rem;font-weight:700;letter-spacing:.1em;padding:.3rem .8rem;border-radius:2rem;">نقد أدبي</div>
+        </div>
+        <div style="padding:1.8rem;">
+          <div style="font-size:.75rem;color:var(--gray);letter-spacing:.1em;margin-bottom:.6rem;">مجلة عالم الكتاب · العدد 36 · سبتمبر 2019</div>
+          <div style="font-size:1.1rem;font-weight:700;color:var(--white);margin-bottom:.8rem;line-height:1.5;">المكان في (سيدات القمر) — الدلالة الوظيفية والجمالية السردية</div>
+          <div style="font-size:.85rem;color:var(--gray);line-height:1.8;">دراسة نقدية في رواية سيدات القمر لجوخة الحارثي، تتناول الدلالة المكانية من خلال المرجعيات الثقافية والقومية والاقتصادية.</div>
+        </div>
+      </div>
+
+      <!-- Article 2 -->
+      <div class="reveal" style="border:1px solid var(--border);border-radius:.4rem;overflow:hidden;background:var(--bg2);transition:transform .3s,box-shadow .3s;" onmouseover="this.style.transform='translateY(-6px)';this.style.boxShadow='0 20px 60px rgba(0,0,0,.6)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+        <div style="height:260px;overflow:hidden;position:relative;">
+          <img src="images/img_15.jpg" style="width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .4s;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform=''" />
+          <div style="position:absolute;inset:0;background:linear-gradient(to top,var(--bg2),transparent 50%);"></div>
+          <div style="position:absolute;top:1rem;right:1rem;background:var(--gold);color:#0a0a0a;font-size:.7rem;font-weight:700;letter-spacing:.1em;padding:.3rem .8rem;border-radius:2rem;">تراث إسلامي</div>
+        </div>
+        <div style="padding:1.8rem;">
+          <div style="font-size:.75rem;color:var(--gray);letter-spacing:.1em;margin-bottom:.6rem;">مجلة ميراث الثقافية · العدد 24 · ديسمبر 2020</div>
+          <div style="font-size:1.1rem;font-weight:700;color:var(--white);margin-bottom:.8rem;line-height:1.5;">الجِنْسانِيَّةُ بين الجاحظ والسيوطيّ</div>
+          <div style="font-size:.85rem;color:var(--gray);line-height:1.8;">دراسة مقارنة تستعرض مفهوم الجنسانية في الموروث الثقافي العربي الإسلامي من خلال عَلَمَين بارزَين من أعلام اللغة والأدب.</div>
+        </div>
+      </div>
+
+      <!-- Article 3 -->
+      <div class="reveal" style="border:1px solid var(--border);border-radius:.4rem;overflow:hidden;background:var(--bg2);transition:transform .3s,box-shadow .3s;" onmouseover="this.style.transform='translateY(-6px)';this.style.boxShadow='0 20px 60px rgba(0,0,0,.6)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+        <div style="height:260px;overflow:hidden;position:relative;">
+          <img src="images/img_16.jpg" style="width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .4s;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform=''" />
+          <div style="position:absolute;inset:0;background:linear-gradient(to top,var(--bg2),transparent 50%);"></div>
+          <div style="position:absolute;top:1rem;right:1rem;background:var(--gold);color:#0a0a0a;font-size:.7rem;font-weight:700;letter-spacing:.1em;padding:.3rem .8rem;border-radius:2rem;">فلسفة إسلامية</div>
+        </div>
+        <div style="padding:1.8rem;">
+          <div style="font-size:.75rem;color:var(--gray);letter-spacing:.1em;margin-bottom:.6rem;">مجلة تجربة الثقافية · العدد 7 · يوليو 2018</div>
+          <div style="font-size:1.1rem;font-weight:700;color:var(--white);margin-bottom:.8rem;line-height:1.5;">الجسد وتجلِّياتُه في المنظور الإسلامي</div>
+          <div style="font-size:.85rem;color:var(--gray);line-height:1.8;">مقالة فكرية تتناول الرؤية الفقهية والفلسفية للجسد الإنساني داخل التصوّر الإسلامي، من القرآن الكريم إلى أعماق التراث العقدي.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div style="max-width:700px;margin:0 auto;text-align:center">
+    <div class="reveal">
+      <p class="section-label">تواصل معي</p>
+      <h2 class="section-title">لنبدأ <span style="color:var(--gold)">معاً</span></h2>
+      <div class="section-line" style="margin:1.5rem auto 3rem"></div>
+    </div>
+    <div class="contact-wrapper reveal">
+      <div class="contact-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>الاسم</label>
+            <input type="text" placeholder="اسمك الكريم" />
+          </div>
+          <div class="form-group">
+            <label>البريد الإلكتروني</label>
+            <input type="email" placeholder="email@example.com" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>الموضوع</label>
+          <input type="text" placeholder="كيف يمكنني مساعدتك؟" />
+        </div>
+        <div class="form-group">
+          <label>الرسالة</label>
+          <textarea placeholder="اكتب رسالتك هنا..."></textarea>
+        </div>
+        <div class="form-submit">
+          <button class="btn btn-primary" style="width:100%;border:none;cursor:pointer">إرسال الرسالة</button>
+        </div>
+      </div>
+      <div style="margin-top:2rem;display:flex;flex-direction:column;gap:.9rem;">
+        <a href="tel:01154557151" style="display:flex;align-items:center;gap:.8rem;color:var(--gray);text-decoration:none;font-size:.95rem;transition:color .3s;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--gray)'">
+          <span style="width:36px;height:36px;border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;color:var(--gold);">📞</span>
+          <span>01154557151 – 01003056017</span>
+        </a>
+        <a href="mailto:mohamedjalalcontent@gmail.com" style="display:flex;align-items:center;gap:.8rem;color:var(--gray);text-decoration:none;font-size:.95rem;transition:color .3s;" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--gray)'">
+          <span style="width:36px;height:36px;border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;color:var(--gold);">✉️</span>
+          <span>mohamedjalalcontent@gmail.com</span>
+        </a>
+      </div>
+      <div class="social-links">
+        <a href="mailto:mohamedjalalcontent@gmail.com" class="social-link" title="Email">✉</a>
+        <a href="tel:01154557151" class="social-link" title="هاتف">📞</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>صُنع بـ <span>♥</span> من طرف <span>محمد جلال الأزهري</span> &mdash; جميع الحقوق محفوظة © 2026</p>
+</footer>
+
+<script>
+  // ─── SCROLL REVEAL ───
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        // animate skill bars
+        e.target.querySelectorAll('.skill-fill').forEach(bar => {
+          bar.style.width = bar.dataset.width;
+        });
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // ─── NAV SHRINK ───
+  window.addEventListener('scroll', () => {
+    document.querySelector('nav').style.padding =
+      window.scrollY > 60 ? '.9rem 4rem' : '1.4rem 4rem';
+  });
+
+  // ─── ACTIVE NAV ───
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('nav ul li a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 200) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + current ? 'var(--gold)' : '';
+    });
+  });
+</script>
+</body>
+</html>
